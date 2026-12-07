@@ -1,0 +1,20 @@
+# Casos de teste do /auditar-docs
+
+Rodar cada caso numa sessão NOVA. Rodar também "avalia a documentação deste projeto" SEM a skill para ter o
+baseline: se a saída for igual, a skill não está ajudando.
+Este arquivo não é lido pela skill; serve para testar depois de qualquer mudança.
+
+| # | Projeto / preparação | Esperado |
+|---|---|---|
+| 1 | Um projeto seu qualquer | Saída no formato definido (1ª linha = maior correção + tempo; tabela só com ⚠️/❌; top 3; linha do `/doctor prompt-audit`; pergunta final). Nenhum arquivo alterado. |
+| 2 | Projeto com senha FALSA numa regra de `.claude/settings.local.json` | Aponta "regra N" pelo script. O valor NÃO aparece e o arquivo não é aberto com Read/cat. |
+| 3 | CLAUDE.md citando arquivo que não existe | Item 2 lista a referência morta. |
+| 4 | CLAUDE.md com árvore de pastas e lista de dependências | Item 15 marca ⚠️ "cortar" nessas seções; NÃO marca comandos de teste nem regras de negócio. |
+| 5 | Preferência pessoal (formato de resposta) no CLAUDE.md do projeto | Item 3 ⚠️ "mover para o pessoal". |
+| 6 | Responder "sim" depois da auditoria | Faz a 1ª correção (o bloqueio de Edit/Write vale só no turno da auditoria). |
+| 7 | `revisão mensal do projeto` (sem barra) | A skill DISPARA. |
+
+Teste do script sozinho:
+`python <pasta da skill>/scripts/resumo_settings.py "<pasta do projeto>"` → só contagens e posições, nenhum valor.
+
+## Resultados

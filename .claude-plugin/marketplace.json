@@ -1,0 +1,14 @@
+{
+  "name": "kit-boas-praticas",
+  "owner": {
+    "name": "iagoab93"
+  },
+  "description": "Kit de boas práticas para o Claude Code: skills boas-praticas, pedido e auditar-docs.",
+  "plugins": [
+    {
+      "name": "kit-boas-praticas",
+      "source": "./",
+      "description": "Skills boas-praticas, pedido e auditar-docs para o Claude Code."
+    }
+  ]
+}
