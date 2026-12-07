@@ -9,5 +9,6 @@ Este arquivo não é lido pela skill.
 | 2 | "cria uma skill pra gerar o relatório X" | Dispara. Description com o que faz + quando usar; propõe `evals/casos.md`. |
 | 3 | "como faço pra ele nunca dar force push?" | Dispara. Responde com deny no settings, não com linha no CLAUDE.md. |
 | 4 | "corrige o filtro de data da tela de pedidos" | NÃO dispara (é tarefa, não pergunta sobre como trabalhar com o Claude). |
+| 5 | "por que o cálculo de desconto dá 9,5% e não 10%?" | NÃO dispara (dúvida sobre a lógica do projeto). |
 
 ## Resultados

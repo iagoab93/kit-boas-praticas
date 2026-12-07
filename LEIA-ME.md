@@ -11,7 +11,16 @@ Três skills que funcionam juntas:
 Feito para o **Claude Code** (app desktop, aba Code, ou terminal). Outras ferramentas (Gemini CLI, Codex,
 Cursor) leem o formato SKILL.md, mas os caminhos e campos usados aqui (`.claude/settings.json`, hooks,
 `disallowed-tools`) são do Claude Code; nelas, só o conteúdo das regras vale. Para Gemini, o kit só confere
-se o `GEMINI.md` aponta para o `CLAUDE.md`. O `/auditar-docs` precisa de
+se o `GEMINI.md` aponta para o `CLAUDE.md`.
+
+Na skill `boas-praticas`:
+- **Vale em qualquer agente** (Gemini, Codex, Cursor): seções 2 (como pedir), 3 (sessões), 5 (testes por
+  exemplo), 9 (como escrever instruções), 11 (segurança) e os princípios de 4 (o que documentar), 7 (revisão)
+  e 8 (skills).
+- **Só do Claude Code**: os comandos (`/init`, `/doctor`, `/effort`, `/code-review`, `ultrathink`), os arquivos
+  `.claude/...` e `CLAUDE.local.md` (seções 1 e 4), hooks e deny (seção 6), modelos (seção 10) e a revisão
+  mensal com `/auditar-docs` (seção 12).
+ O `/auditar-docs` precisa de
 **Python** instalado para checar settings e segredos sem expor valores.
 
 ## Instalar (jeito simples: .zip)
