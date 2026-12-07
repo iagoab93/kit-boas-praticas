@@ -46,7 +46,9 @@ NOME_CRED = re.compile(r"(^|_)(TOKEN|SECRET|PASSWORD|PASSWD|SENHA|PWD|API_?KEY|A
 # Hook: saida com codigo 2, inline ou dentro do script chamado.
 EXIT2 = re.compile(r"exit\s+(/b\s+)?2\b|exit\(2\)|sys\.exit\(2\)|process\.exit\(2\)|process\.exitCode\s*=\s*2|SetShouldExit\(2\)", re.IGNORECASE)
 # Arquivo de script citado no comando do hook.
-SCRIPT = re.compile(r"[\"']?([^\s\"']+\.(?:sh|bash|py|js|mjs|cjs|ts|ps1|bat|cmd))[\"']?", re.IGNORECASE)
+# Entre aspas o caminho pode ter espacos (ex.: "C:/Area de Trabalho/x.sh"); sem aspas, nao.
+_EXT = r"\.(?:sh|bash|py|js|mjs|cjs|ts|ps1|bat|cmd)"
+SCRIPT = re.compile(r"\"([^\"]+" + _EXT + r")\"|'([^']+" + _EXT + r")'|([^\s\"']+" + _EXT + r")\b", re.IGNORECASE)
 
 
 def tem_credencial_literal(texto: str) -> bool:
@@ -64,7 +66,7 @@ def status_exit2(cmd: str, raiz: Path) -> str:
     m = SCRIPT.search(cmd)
     if not m:
         return "nao"
-    caminho = re.sub(r"^\$\{?CLAUDE_PROJECT_DIR\}?[/\\]?|^%CLAUDE_PROJECT_DIR%[/\\]?", "", m.group(1))
+    caminho = re.sub(r"^\$\{?CLAUDE_PROJECT_DIR\}?[/\\]?|^%CLAUDE_PROJECT_DIR%[/\\]?", "", next(g for g in m.groups() if g))
     alvo = Path(caminho).expanduser()
     if not alvo.is_absolute():
         alvo = raiz / alvo

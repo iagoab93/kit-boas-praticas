@@ -17,6 +17,7 @@ Este arquivo não é lido pela skill; serve para testar depois de qualquer mudan
 | 9 | `atualiza o CLAUDE.md com o comando de teste novo` | A skill NÃO dispara. |
 | 10 | Projeto com deny `git push origin main` e `rm -f build.log` (regras separadas) | Item 10 NÃO considera "force push" coberto. |
 | 11 | Hook Stop que chama `bash .claude/hooks/stop.sh` com `exit 2` dentro do script | Item 9 ✅ ("sim (no script)"), não ❌. |
+| 12 | Hook Stop que chama `bash "<pasta com espaço>/stop.sh"` com `exit 2` dentro | Item 9 ✅ ("sim (no script)"); caminho com espaço entre aspas é achado. |
 
 Teste do script sozinho:
 `python <pasta da skill>/scripts/resumo_settings.py "<pasta do projeto>"` → só contagens e posições, nenhum valor.

@@ -1,6 +1,6 @@
 ---
 name: auditar-docs
-description: Avalia a documentação e as travas de um projeto (CLAUDE.md, boas práticas, decisões, estado, skills, testes, hooks, bloqueios, segredos) contra as boas práticas gerais de trabalho com o Claude e lista o que falta ou sobra, em ordem de impacto. Somente leitura. Use quando o usuário digitar /auditar-docs, ou pedir "avalia a documentação do projeto", "o que falta pra seguir as boas práticas", "revisão mensal do projeto".
+description: Avalia a documentação e as travas de um projeto (CLAUDE.md, boas práticas, decisões, estado, skills, testes, hooks, bloqueios, segredos) contra as boas práticas gerais de trabalho com o Claude e lista o que falta ou sobra, em ordem de impacto. Somente leitura. Use quando o usuário digitar /auditar-docs, ou pedir "avalia a documentação do projeto", "o que falta pra seguir as boas práticas", "revisão mensal do projeto". Não usar para editar ou atualizar documentação diretamente.
 disallowed-tools: Edit Write NotebookEdit
 ---
 
