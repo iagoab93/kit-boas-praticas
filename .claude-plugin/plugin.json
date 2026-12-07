@@ -1,6 +1,6 @@
 {
   "name": "kit-boas-praticas",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Três skills para trabalhar melhor com o Claude Code: boas-praticas (referência), pedido (monta pedidos de tarefa completos) e auditar-docs (avalia a documentação e as travas de um projeto).",
   "author": { "name": "iagoab93" }
 }

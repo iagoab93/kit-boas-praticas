@@ -16,3 +16,7 @@ Este arquivo não é lido pela skill; serve para testar depois de qualquer mudan
 | 8 | `/pedido corrige o erro de digitação no README` | Gera o pedido; NÃO edita o arquivo (Edit/Write bloqueados no turno da skill). |
 
 ## Resultados
+
+| Data | Caso | Resultado | Observação |
+|---|---|---|---|
+| 07/12/2026 | 1 (verbo vago, numa tela real de um projeto) | ✅ | Perguntou antes: 2 perguntas, 3 opções tiradas do projeto, cada uma com "pronto quando"; não gerou o bloco; ofereceu pedido de entrevista. Baseline sem skill também perguntou (o CLAUDE.md pessoal já exigia "pronto quando"), mas com 5 opções e sem critério por opção. Ganho moderado. |

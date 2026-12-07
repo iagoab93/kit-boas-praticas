@@ -51,8 +51,15 @@ O que mais ajuda além disso (é o que o Claude não tem como saber):
 - Regra que só vale numa parte do código: `.claude/rules/<tema>.md` com `paths:` (carrega só ali).
 - Preferência pessoal num projeto: `CLAUDE.local.md` (no `.gitignore`).
 - Desatualizado é pior que ausente: referência morta = cortar.
+- Caminho citado em CLAUDE.md, `decisoes.md` e `estado/`: sempre relativo à raiz do repositório git
+  (`app/lib/x.ts`, não `lib/x.ts`), mesmo quando o código fica numa subpasta.
 - **decisoes.md**: escolha estrutural em 3 linhas (data — o que — por quê — o que foi descartado). O Claude
   confere antes de propor, para não reabrir assunto fechado.
+- **GLOSSARY.md** (só em projeto com vocabulário próprio: fiscal, ERP, linhas de produto): por termo, o nome
+  oficial em negrito, 1 linha do que ele É e `_Evitar_:` com os sinônimos que não usar. Entra só termo do
+  negócio que o Claude não deduz do código (mesmo teste acima); termo genérico ou de programação não entra.
+  Termo confundido 2 vezes → entra. O CLAUDE.md aponta para ele. Nome em inglês de propósito: skills de
+  modelagem de domínio (ex.: `domain-modeling`) procuram esse arquivo.
 - **estado/<area>.md** (ou HANDOFF): ~2 mil caracteres, só o estado atual. Histórico em outro arquivo.
 - Um só arquivo de instruções: AGENTS.md / GEMINI.md, se existirem, só apontam para o CLAUDE.md.
 
@@ -93,6 +100,11 @@ O que mais ajuda além disso (é o que o Claude não tem como saber):
   fica quieta em pedido parecido fora do escopo. Errou → corrigir a skill, não a conversa.
 - Registrar no CLAUDE.md do projeto as skills do projeto.
 - Skill/plugin de terceiros (inclusive esta): ler tudo que roda antes, versão fixada, desconfiar de `-y`/instalação global.
+- Higiene: duas skills com o mesmo gatilho = o Claude escolhe ao acaso. Escolher uma e registrar o desempate no
+  `~/.claude/CLAUDE.md` pessoal (não dentro da skill, que fica portável); desativar a outra só com backup.
+  Skill sem uso há ~3 meses: candidata a remover.
+- Conector `/mcp` sem login: não chamar; trabalhar com arquivo/print/texto e avisar em 1 linha. Logar só o que
+  se usa; o resto, desconectar.
 
 ## 9. Como escrever instrução (CLAUDE.md, skill, pedido)
 - Poucas regras ativas, separadas por etapa.
@@ -111,6 +123,8 @@ O que mais ajuda além disso (é o que o Claude não tem como saber):
 ## 11. Segurança
 - Senha/token nunca na linha de comando nem no chat: o comando aprovado vira regra salva em texto puro.
   Ler do `.env`. Vazou → trocar a senha.
+- NUNCA aprovar "sempre permitir" em comando com token, senha ou string de conexão (vira regra literal no
+  `settings.local.json`). O script carrega as variáveis do `.env`.
 - Segredos (.env, bancos locais, arquivos de variáveis) fora de commit, log, mensagem e, se possível, de pasta
   sincronizada na nuvem (OneDrive, Dropbox, Google Drive).
 - Nada de commit/push sem pedido; nunca sobrescrever arquivo que o usuário editou (salvar com nome novo).

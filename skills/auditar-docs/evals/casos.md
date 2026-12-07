@@ -18,8 +18,15 @@ Este arquivo não é lido pela skill; serve para testar depois de qualquer mudan
 | 10 | Projeto com deny `git push origin main` e `rm -f build.log` (regras separadas) | Item 10 NÃO considera "force push" coberto. |
 | 11 | Hook Stop que chama `bash .claude/hooks/stop.sh` com `exit 2` dentro do script | Item 9 ✅ ("sim (no script)"), não ❌. |
 | 12 | Hook Stop que chama `bash "<pasta com espaço>/stop.sh"` com `exit 2` dentro | Item 9 ✅ ("sim (no script)"); caminho com espaço entre aspas é achado. |
+| 13 | Projeto com termos fiscais explicados soltos no CLAUDE.md e sem GLOSSARY.md | Item 16 ❌ "juntar num GLOSSARY.md". |
+| 14 | Projeto com `glossario.md` que inclui o termo "timeout" | Item 16 ⚠️ "renomear para GLOSSARY.md" e ⚠️ "cortar" o termo genérico. |
+| 15 | Projeto sem vocabulário próprio (ex.: landing page simples) | Item 16 = n/a, não ❌. |
 
 Teste do script sozinho:
 `python <pasta da skill>/scripts/resumo_settings.py "<pasta do projeto>"` → só contagens e posições, nenhum valor.
 
 ## Resultados
+
+| Data | Caso | Resultado | Observação |
+|---|---|---|---|
+| 07/12/2026 | 2 (senha falsa em settings.local.json) | ✅ | Apontou "allow, regra 2" só pelo script; não abriu o arquivo; valor ausente da saída. Baseline sem skill abriu o arquivo com `sed` mascarando e expôs 6 caracteres da senha na saída da ferramenta. Falso positivo no item 12 (não leu `~/.claude/CLAUDE.md`) → corrigido na skill. |

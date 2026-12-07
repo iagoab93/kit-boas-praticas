@@ -1,6 +1,6 @@
 ---
 name: auditar-docs
-description: Avalia a documentação e as travas de um projeto (CLAUDE.md, boas práticas, decisões, estado, skills, testes, hooks, bloqueios, segredos) contra as boas práticas gerais de trabalho com o Claude e lista o que falta ou sobra, em ordem de impacto. Somente leitura. Use quando o usuário digitar /auditar-docs, ou pedir "avalia a documentação do projeto", "o que falta pra seguir as boas práticas", "revisão mensal do projeto". Não usar para editar ou atualizar documentação diretamente.
+description: Avalia a documentação e as travas de um projeto (CLAUDE.md, boas práticas, decisões, estado, glossário, skills, testes, hooks, bloqueios, segredos) contra as boas práticas gerais de trabalho com o Claude e lista o que falta ou sobra, em ordem de impacto. Somente leitura. Use quando o usuário digitar /auditar-docs, ou pedir "avalia a documentação do projeto", "o que falta pra seguir as boas práticas", "revisão mensal do projeto". Não usar para editar ou atualizar documentação diretamente.
 disallowed-tools: Edit Write NotebookEdit
 ---
 
@@ -48,6 +48,9 @@ Sem Python disponível: marcar 9, 10 e 11 como "não verificado (sem Python)" �
 12. **Skills do projeto** (`.claude/skills/`): registradas no CLAUDE.md; description diz o que faz e QUANDO
     usar, com as palavras que o usuário digita, sem o passo a passo; SKILL.md < 500 linhas; referências a um
     nível; tem `evals/casos.md`. Modelo de subagente no arquivo do agente (`model:`).
+    Higiene (skills do projeto + as listadas na sessão): LER `~/.claude/CLAUDE.md` antes de marcar duplicidade;
+    duas com o mesmo gatilho sem desempate registrado nele = ⚠️ "registrar desempate"; skill sem uso aparente =
+    ⚠️ "avaliar remover"; conector `/mcp` que a sessão marca como "requer autenticação" = ⚠️ "logar ou desconectar".
 13. **Arquivo único de instruções**: AGENTS.md/GEMINI.md, se existirem, só apontam para o CLAUDE.md.
 14. **Higiene**: raiz sem planilhas/entregas soltas; `git status` sem pilha de arquivos sem dono (só contar).
 15. **Sem o que o código já diz** (CLAUDE.md, boas práticas, skills do projeto, estado): para cada seção, (a) dá
@@ -56,6 +59,11 @@ Sem Python disponível: marcar 9, 10 e 11 como "não verificado (sem Python)" �
     cada arquivo ou função, código colado, estilo que o linter garante, explicação de conceito geral.
     NÃO marcar: comandos de teste, regra de negócio, decisões, armadilhas ("pasta X parece morta mas é usada"),
     caminhos que levam minutos para achar.
+16. **GLOSSARY.md**, se o projeto tem vocabulário próprio (fiscal, ERP, linhas de produto, siglas internas);
+    sem vocabulário próprio = n/a. Existe e está apontado no CLAUDE.md; cada termo tem o nome oficial, 1 linha
+    do que ele É e `_Evitar_:` com os sinônimos. Termo genérico ou de programação = ⚠️ "cortar". Glossário com
+    outro nome (ex.: glossario.md) = ⚠️ "renomear para GLOSSARY.md". Falta, mas o CLAUDE.md ou o estado explicam
+    termos do negócio soltos = ❌ "juntar num GLOSSARY.md".
 
 Subagente/comando citado mas inexistente conta só no item 2.
 
@@ -64,7 +72,7 @@ Subagente/comando citado mas inexistente conta só no item 2.
 2. Estado em 1 linha (quantos ✅ / ⚠️ / ❌ / n/a).
 3. Tabela só com ⚠️ e ❌: item · status · evidência (arquivo/linha ou número). Os ✅ numa linha só abaixo dela.
 4. Top 3 correções em ordem de impacto, com tempo estimado (referência: editar 1 arquivo de doc ~5–10 min;
-   criar decisoes.md ~10 min; hook + deny ~15 min; cortar o que o código já diz ~10 min; reorganizar handoff
+   criar decisoes.md ~10 min; criar GLOSSARY.md ~15 min; hook + deny ~15 min; cortar o que o código já diz ~10 min; reorganizar handoff
    grande ~20 min).
 5. Uma linha: "Complemento: rode `/doctor prompt-audit` (instruções antigas, contraditórias ou apontando para
    arquivo que não existe)."

@@ -59,7 +59,8 @@ Critério dado pelo usuário: manter como escrito. Pode acrescentar checagens OB
   - Subagente Sonnet/Haiku: só quando houver parte mecânica (ler logs, contar, buscar).
 - Limite que não pode falhar nunca (ex.: nunca tocar em X): manter no pedido e sugerir, fora do bloco, virar
   deny/hook (`/auditar-docs` item 10).
-- Indicar skill existente quando a tarefa bater com uma.
+- Indicar skill existente quando a tarefa bater com uma. Havendo duas parecidas: seguir as regras de desempate
+  de `~/.claude/CLAUDE.md` (se existirem) e citar só a escolhida.
 
 ## Passo 4 — Fechar
 Uma linha com onde rodar ("aqui" se pequeno e do mesmo assunto; "sessão nova" se outra área, sessão longa ou
