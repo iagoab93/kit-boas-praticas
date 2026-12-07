@@ -19,8 +19,10 @@ próprio (subprojeto), avaliar os itens 6, 9, 11 e 14 nessa subpasta e dizer qua
 NÃO abrir `.env`, arquivos de variáveis nem `.claude/settings*.json` (Read, cat, grep). Para os itens 9, 10 e 11,
 executar (`python3` no Mac/Linux, se `python` não existir):
 `python "${CLAUDE_SKILL_DIR}/scripts/resumo_settings.py" "<pasta do projeto ou subprojeto>"`
-Ele devolve, sem nenhum valor: posição das regras com credencial literal (allow/ask/deny), categorias que o deny
-cobre e não cobre, variáveis `env` suspeitas e hooks por evento (com ou sem `exit 2`). Citar só o que ele devolve.
+Ele lê os settings do projeto (compartilhado e pessoal) e o global `~/.claude/settings.json` e devolve, sem
+nenhum valor: posição das regras com credencial literal (allow/ask/deny), o DENY EFETIVO somando os três
+arquivos, variáveis `env` suspeitas e, por hook, se ele sai com `exit 2` (inline ou dentro do script chamado).
+Citar só o que ele devolve. Managed settings da organização não são auditados: dizer isso se o item 10 der ❌.
 Sem Python disponível: marcar 9, 10 e 11 como "não verificado (sem Python)" — não abrir os arquivos.
 
 ## Checklist (✅ ok · ⚠️ parcial · ❌ falta · n/a não se aplica, ex.: hook de testes sem código)
@@ -38,8 +40,9 @@ Sem Python disponível: marcar 9, 10 e 11 como "não verificado (sem Python)" �
 7. **decisoes.md** (ou DECISIONS.md) existe e mudou nos últimos ~30 dias (data pelo `git log -1`; sem git, data
    do arquivo, avisando que em pasta sincronizada na nuvem ela pode não ser confiável).
 8. **Estado/handoff** por área: existe, é curto (~2 mil caracteres) e só tem estado atual.
-9. **Hook de checagem** Stop com `exit 2`, se o projeto tem testes/tipos (pelo script).
-10. **Bloqueios (deny)** para o irreversível do projeto (pelo script: categorias não cobertas). Regra "NUNCA"
+9. **Hook de checagem** Stop com `exit 2`, se o projeto tem testes/tipos (pelo script). "verificar script
+   externo" = ⚠️ "verificar", não ❌.
+10. **Bloqueios (deny)** para o irreversível do projeto (pelo script: DENY EFETIVO, categorias não cobertas). Regra "NUNCA"
     só em texto no CLAUDE.md, sem deny/hook correspondente = ⚠️ "virar trava".
 11. **Segredos**: `.gitignore` cobre .env/bancos/variáveis; settings sem credencial literal (pelo script: só posições).
 12. **Skills do projeto** (`.claude/skills/`): registradas no CLAUDE.md; description diz o que faz e QUANDO

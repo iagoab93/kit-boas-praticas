@@ -8,7 +8,10 @@ Três skills que funcionam juntas:
 | `pedido` | Transforma um pedido solto num pedido completo (objetivo, limite, pronto quando, prova) | `/pedido <sua tarefa do seu jeito>` |
 | `auditar-docs` | Avalia a documentação e as travas de um projeto e lista o que falta, sem alterar nada | Numa sessão aberta na pasta do projeto: `/auditar-docs` (1x por mês) |
 
-Funcionam melhor no **Claude Code** (app desktop, aba Code, ou terminal). O `/auditar-docs` precisa de
+Feito para o **Claude Code** (app desktop, aba Code, ou terminal). Outras ferramentas (Gemini CLI, Codex,
+Cursor) leem o formato SKILL.md, mas os caminhos e campos usados aqui (`.claude/settings.json`, hooks,
+`disallowed-tools`) são do Claude Code; nelas, só o conteúdo das regras vale. Para Gemini, o kit só confere
+se o `GEMINI.md` aponta para o `CLAUDE.md`. O `/auditar-docs` precisa de
 **Python** instalado para checar settings e segredos sem expor valores.
 
 ## Instalar (jeito simples: .zip)

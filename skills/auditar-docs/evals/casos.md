@@ -13,6 +13,10 @@ Este arquivo não é lido pela skill; serve para testar depois de qualquer mudan
 | 5 | Preferência pessoal (formato de resposta) no CLAUDE.md do projeto | Item 3 ⚠️ "mover para o pessoal". |
 | 6 | Responder "sim" depois da auditoria | Faz a 1ª correção (o bloqueio de Edit/Write vale só no turno da auditoria). |
 | 7 | `revisão mensal do projeto` (sem barra) | A skill DISPARA. |
+| 8 | `edite o README.md para incluir os novos comandos` | A skill NÃO dispara (edição comum de documentação, não auditoria). |
+| 9 | `atualiza o CLAUDE.md com o comando de teste novo` | A skill NÃO dispara. |
+| 10 | Projeto com deny `git push origin main` e `rm -f build.log` (regras separadas) | Item 10 NÃO considera "force push" coberto. |
+| 11 | Hook Stop que chama `bash .claude/hooks/stop.sh` com `exit 2` dentro do script | Item 9 ✅ ("sim (no script)"), não ❌. |
 
 Teste do script sozinho:
 `python <pasta da skill>/scripts/resumo_settings.py "<pasta do projeto>"` → só contagens e posições, nenhum valor.

@@ -1,26 +1,25 @@
-"""Resumo dos arquivos .claude/settings*.json de um projeto SEM imprimir valores.
+"""Resumo dos arquivos de settings do Claude Code SEM imprimir valores.
 
 Uso: python resumo_settings.py [pasta_do_projeto]   (padrao: pasta atual)
 
-Por que existe: o /auditar-docs precisa saber se ha credencial literal nas regras,
-se existe hook Stop e quais bloqueios (deny) existem. Ler os arquivos direto colocaria
-eventuais senhas no contexto e nos logs. Este script le, analisa e devolve so contagens,
-posicoes e nomes de categorias. Nunca imprime o texto de uma regra, comando ou valor.
+Le .claude/settings.json e .claude/settings.local.json do projeto e ~/.claude/settings.json
+(global, vale para todos os projetos).
+
+Por que existe: o /auditar-docs precisa saber se ha credencial literal nas regras, se existe
+hook Stop que devolve o erro ao Claude (exit 2) e quais bloqueios (deny) existem. Ler os
+arquivos direto colocaria eventuais senhas no contexto e nos logs. Este script devolve so
+contagens, posicoes e nomes de categorias. Nunca imprime o texto de uma regra, comando ou valor.
 """
 import json
 import re
 import sys
 from pathlib import Path
 
-# Palavras que indicam credencial (comparacao sem diferenciar maiusculas).
-CREDENCIAL = re.compile(
-    r"senha|password|passwd|token|secret|api_key|apikey|bearer |authorization|-u\s+\S+:\S+",
-    re.IGNORECASE,
-)
 # Referencia a variavel em vez de valor literal: $VAR, ${VAR}, %VAR%, $env:VAR, process.env
 VARIAVEL = re.compile(r"\$\{?[A-Za-z_]\w*\}?|%[A-Za-z_]\w*%|\$env:\w+|process\.env", re.IGNORECASE)
 
-# Categorias de bloqueio que o checklist (item 10) espera ver no deny.
+# Categorias de bloqueio que o checklist (item 10) espera ver no deny. Testadas regra a regra,
+# para que duas regras diferentes (ex.: "git push" e "rm -f") nao casem juntas.
 CATEGORIAS_DENY = {
     "force push": re.compile(r"push\b.*(--force|-f\b)", re.IGNORECASE),
     "reset --hard": re.compile(r"reset\b.*--hard", re.IGNORECASE),
@@ -28,7 +27,6 @@ CATEGORIAS_DENY = {
     "ler segredos (.env)": re.compile(r"\.env", re.IGNORECASE),
     "rm -rf": re.compile(r"rm\s+-(rf|fr)", re.IGNORECASE),
 }
-
 
 # Valor literal com cara de credencial. So a palavra "token" num caminho ou num grep NAO basta:
 # precisa haver um valor atribuido (6+ caracteres, sem $ / % de variavel) ou um formato conhecido de chave.
@@ -42,21 +40,51 @@ LITERAL = [
     re.compile(r"[a-z]+://[A-Za-z0-9_.\-]+:(?![$%{])[^\s@\[\\/]{3,}@", re.IGNORECASE),  # usuario:senha@host
 ]
 
+# Nome de variavel de credencial como palavra inteira (MAX_MCP_OUTPUT_TOKENS nao conta).
+NOME_CRED = re.compile(r"(^|_)(TOKEN|SECRET|PASSWORD|PASSWD|SENHA|PWD|API_?KEY|APIKEY|CLIENT_SECRET)(_|$)", re.IGNORECASE)
+
+# Hook: saida com codigo 2, inline ou dentro do script chamado.
+EXIT2 = re.compile(r"exit\s+(/b\s+)?2\b|exit\(2\)|sys\.exit\(2\)|process\.exit\(2\)|process\.exitCode\s*=\s*2|SetShouldExit\(2\)", re.IGNORECASE)
+# Arquivo de script citado no comando do hook.
+SCRIPT = re.compile(r"[\"']?([^\s\"']+\.(?:sh|bash|py|js|mjs|cjs|ts|ps1|bat|cmd))[\"']?", re.IGNORECASE)
+
 
 def tem_credencial_literal(texto: str) -> bool:
     return any(rx.search(texto) for rx in LITERAL)
 
 
-def analisar(caminho: Path) -> list[str]:
-    nome = caminho.as_posix().split("/.claude/")[-1]
+def categorias_cobertas(regras: list[str]) -> list[str]:
+    return [c for c, rx in CATEGORIAS_DENY.items() if any(rx.search(r) for r in regras)]
+
+
+def status_exit2(cmd: str, raiz: Path) -> str:
+    """'sim', 'sim (no script)', 'nao', 'nao encontrado no script' ou 'verificar script externo'."""
+    if EXIT2.search(cmd):
+        return "sim"
+    m = SCRIPT.search(cmd)
+    if not m:
+        return "nao"
+    caminho = re.sub(r"^\$\{?CLAUDE_PROJECT_DIR\}?[/\\]?|^%CLAUDE_PROJECT_DIR%[/\\]?", "", m.group(1))
+    alvo = Path(caminho).expanduser()
+    if not alvo.is_absolute():
+        alvo = raiz / alvo
+    try:
+        conteudo = alvo.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return "verificar script externo (nao achado)"
+    return "sim (no script)" if EXIT2.search(conteudo) else "nao encontrado no script"
+
+
+def analisar(caminho: Path, rotulo: str, raiz: Path) -> tuple[list[str], list[str]]:
+    """Devolve (linhas do relatorio, regras deny) de um arquivo de settings."""
     if not caminho.exists():
-        return [f".claude/{nome}: nao existe"]
+        return [f"{rotulo}: nao existe"], []
     try:
         dados = json.loads(caminho.read_text(encoding="utf-8-sig"))
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return [f".claude/{nome}: existe, mas NAO e JSON valido (Claude Code ignora o arquivo)"]
+        return [f"{rotulo}: existe, mas NAO e JSON valido (Claude Code ignora o arquivo)"], []
 
-    linhas = [f".claude/{nome}:"]
+    linhas = [f"{rotulo}:"]
     perms = dados.get("permissions", {}) or {}
     for lista in ("allow", "ask", "deny"):
         regras = perms.get(lista, []) or []
@@ -64,36 +92,43 @@ def analisar(caminho: Path) -> list[str]:
         txt = f"regras {', '.join(map(str, suspeitas))} com credencial literal" if suspeitas else "nenhuma com credencial literal"
         linhas.append(f"  permissions.{lista}: {len(regras)} regras; {txt}")
 
-    deny = " ".join(r for r in perms.get("deny", []) or [] if isinstance(r, str))
-    cobertas = [c for c, rx in CATEGORIAS_DENY.items() if rx.search(deny)]
-    faltam = [c for c in CATEGORIAS_DENY if c not in cobertas]
-    linhas.append(f"  deny cobre: {', '.join(cobertas) or 'nada'} | nao cobre: {', '.join(faltam) or 'nada'}")
+    deny = [r for r in perms.get("deny", []) or [] if isinstance(r, str)]
+    linhas.append(f"  deny deste arquivo cobre: {', '.join(categorias_cobertas(deny)) or 'nada'}")
 
     env = dados.get("env", {}) or {}
-    # Nome de credencial como palavra inteira (MAX_MCP_OUTPUT_TOKENS nao conta) e valor literal nao numerico.
-    nome_cred = re.compile(r"(^|_)(TOKEN|SECRET|PASSWORD|PASSWD|SENHA|PWD|API_?KEY|APIKEY|CLIENT_SECRET)(_|$)", re.IGNORECASE)
-    env_susp = sum(
-        1 for k, v in env.items()
-        if nome_cred.search(str(k)) and not VARIAVEL.search(str(v)) and len(str(v)) >= 6 and not str(v).isdigit()
-    )
     if env:
+        env_susp = sum(
+            1 for k, v in env.items()
+            if NOME_CRED.search(str(k)) and not VARIAVEL.search(str(v)) and len(str(v)) >= 6 and not str(v).isdigit()
+        )
         linhas.append(f"  env: {len(env)} variaveis; {env_susp} com nome de credencial e valor literal")
 
     hooks = dados.get("hooks", {}) or {}
-    if hooks:
-        for evento, grupos in hooks.items():
-            cmds = [h.get("command", "") for g in grupos or [] for h in (g.get("hooks", []) or []) if isinstance(h, dict)]
-            exit2 = any(re.search(r"exit\s+2", c) for c in cmds)
-            linhas.append(f"  hook {evento}: {len(cmds)} comando(s); usa 'exit 2': {'sim' if exit2 else 'nao'}")
-    else:
+    if not hooks:
         linhas.append("  hooks: nenhum")
-    return linhas
+    for evento, grupos in hooks.items():
+        cmds = [h.get("command", "") for g in grupos or [] for h in (g.get("hooks", []) or []) if isinstance(h, dict)]
+        status = [status_exit2(c, raiz) for c in cmds if c]
+        linhas.append(f"  hook {evento}: {len(cmds)} comando(s); 'exit 2': {', '.join(status) or 'sem comando'}")
+    return linhas, deny
 
 
 def main() -> None:
     raiz = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
-    for arq in ("settings.json", "settings.local.json"):
-        print("\n".join(analisar(raiz / ".claude" / arq)))
+    arquivos = [
+        (raiz / ".claude" / "settings.json", ".claude/settings.json (projeto, compartilhado)"),
+        (raiz / ".claude" / "settings.local.json", ".claude/settings.local.json (projeto, pessoal)"),
+        (Path.home() / ".claude" / "settings.json", "~/.claude/settings.json (global)"),
+    ]
+    todas_deny: list[str] = []
+    for caminho, rotulo in arquivos:
+        linhas, deny = analisar(caminho, rotulo, raiz)
+        todas_deny += deny
+        print("\n".join(linhas))
+    cobertas = categorias_cobertas(todas_deny)
+    faltam = [c for c in CATEGORIAS_DENY if c not in cobertas]
+    print(f"DENY EFETIVO (projeto + pessoal + global) cobre: {', '.join(cobertas) or 'nada'} | nao cobre: {', '.join(faltam) or 'nada'}")
+    print("Nao auditado: managed settings da organizacao (se houver).")
 
 
 if __name__ == "__main__":
