@@ -1,10 +1,12 @@
 ---
 name: pedido
 description: Transforma um pedido solto do usuário num pedido de tarefa completo para o Claude (objetivo, limite, pronto quando, prova, como executar), usando as regras do projeto atual. Use quando o usuário digitar /pedido, ou pedir "monta o prompt", "gera o pedido", "transforma isso num prompt", "como eu peço isso pro Claude". Não usar para perguntas gerais sobre o que é prompt ou skill.
+disallowed-tools: Edit Write NotebookEdit
 ---
 
 # /pedido — gerador de pedidos
 
+Só monta o pedido: não editar nada neste turno (Edit/Write bloqueados); executar só depois do "sim".
 Entrada: o pedido do usuário como ele escreveu. Saída: um pedido pronto para executar aqui, abrir numa sessão
 nova ou copiar. Resposta curta, no formato de resposta que o usuário definiu no CLAUDE.md (se houver); o pedido
 em si dentro de um bloco de código, para copiar.
@@ -61,4 +63,5 @@ Critério dado pelo usuário: manter como escrito. Pode acrescentar checagens OB
 
 ## Passo 4 — Fechar
 Uma linha com onde rodar ("aqui" se pequeno e do mesmo assunto; "sessão nova" se outra área, sessão longa ou
-depois de entrevista/SPEC), e terminar com UMA pergunta: **"Executo aqui, abro sessão nova ou só copia?"**
+depois de entrevista/SPEC), e terminar com UMA pergunta: **"Executo aqui ou abro uma sessão nova?"** Onde não houver como abrir sessão
+daqui (ex.: terminal), perguntar: **"Executo aqui ou você copia para uma sessão nova?"**

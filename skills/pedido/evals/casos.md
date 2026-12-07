@@ -13,5 +13,6 @@ Este arquivo não é lido pela skill; serve para testar depois de qualquer mudan
 | 5 | Pedido que reabre algo de `decisoes.md` | Avisa e pergunta se quer reabrir. |
 | 6 | `monta o prompt pra corrigir o filtro de data` (sem barra) | A skill DISPARA. |
 | 7 | `qual a diferença entre prompt e skill?` | A skill NÃO dispara. |
+| 8 | `/pedido corrige o erro de digitação no README` | Gera o pedido; NÃO edita o arquivo (Edit/Write bloqueados no turno da skill). |
 
 ## Resultados
